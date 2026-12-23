@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl" data-set="mix" data-mic="a" data-room="team" data-theme="paper" data-size="m">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MigqI55ei8qkoUM9SDlHi0Znv2AwswqL00VlG/pX6Qk=' 'sha256-hGhSzH5veuOvCJ7VjcZDGzd3AuONqvCNSt8mKkKVZak=' 'sha256-LhEI0eSnGzzT3sZtlgtE4GzEeBHXnLyEp/Hv5zWMy6Q=' 'sha256-m0DmZJpIQpy/ATK3vj45KZWjhyPqpX4+YFwTNSBouJc='; style-src 'sha256-hxLL0X2PDcgAWZc+XMetKGoug7ZD7v7fUhNe8msW39g='; font-src data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MigqI55ei8qkoUM9SDlHi0Znv2AwswqL00VlG/pX6Qk=' 'sha256-hzM8cWtTv4lRZWfNUKvir68IGXHlHbouHbGovuOOWsQ=' 'sha256-LhEI0eSnGzzT3sZtlgtE4GzEeBHXnLyEp/Hv5zWMy6Q=' 'sha256-NrYyhRl1lZdZ5STTBOVtA0Z3w/weQd80u85GaI+6dHA='; style-src 'sha256-GEDxeT/262IXxEU3f4yDRdmoUlaNKvHk5RSW3xFoBI4='; font-src data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -318,6 +318,9 @@ main.sw > * { animation: none; } main.sw #msgs { animation: sw 260ms var(--out);
 /* 3D icons (build.py --icons 3d-1 or 3d-2): the tile, its light and its shadow are in the picture itself */
 .tok.ic.solid, .duo .tok.ic.solid + .tok.ic.solid { overflow: visible; background: none; box-shadow: none !important; } .tok.ic.solid::after { content: none; } .tok.ic.solid img { width: 111%; height: 111%; max-width: none; margin: -5.5%; transform: translateY(2%); }
 .brand .trial { align-self: flex-start; padding: 2px 8px 4px; border-radius: 8px; background: var(--accent); color: #101E39; font: 600 15px/1 var(--display); }
+/* a pair: the way back stands above the composer, and steps aside while the phone's keyboard is open */
+.pair #back { padding: 8px 12px 6px; } .pair #back .act { min-height: 48px; background: none; color: var(--ink-2); font-size: 18px; } .pair .field { padding-inline-start: 16px; } #to[hidden] { display: none; } #back:has(+ footer.rec) { visibility: hidden; } [data-theme="night"] .grp[data-a="tamir"] :is(.ask.warn, .st.bad) { color: #A5220F; } [data-theme="night"] .grp[data-a="tamir"] .ask.warn { background: rgb(16 30 57 / .08); }
+@media (max-height: 540px) and (hover: none) { .pair #back { display: none; } }
 /* QA 23/12: small repairs, same look */
 .field.full .tl { padding-bottom: 8px; } .field.full textarea { -webkit-mask-image: linear-gradient(transparent, #000 9px); mask-image: linear-gradient(transparent, #000 9px); }
 [data-theme="night"] .lr .cue { color: var(--accent-text); }
@@ -371,7 +374,7 @@ main.sw > * { animation: none; } main.sw #msgs { animation: sw 260ms var(--out);
       withSuccessHandler: function (f) { return runner(f, fail); },
       withFailureHandler: function (f) { return runner(ok, f); }
     };
-    ["kPair", "kInit", "kList", "kPost", "kMarkRead", "kReact", "kMedia", "kLibrary", "kProcedures", "kProcDecide", "kBoard", "kBoardSet", "kPairs", "kPairList", "kStickers", "kSticker"].forEach(function (fn) {
+    ["kPair", "kInit", "kList", "kPost", "kMarkRead", "kReact", "kMedia", "kLibrary", "kProcedures", "kProcDecide", "kBoard", "kBoardSet", "kPairs", "kPairList", "kPairPost", "kStickers", "kSticker"].forEach(function (fn) {
       o[fn] = function () {
         var args = Array.prototype.slice.call(arguments);
         fetch(API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }) })
@@ -592,7 +595,7 @@ var Tri3D = (function () {
     var r = google.script.run, o = {};
     o.withSuccessHandler = function (f) { r = r.withSuccessHandler(f); return o; };
     o.withFailureHandler = function (f) { r = r.withFailureHandler(f); return o; };
-    ["Init", "List", "Post", "MarkRead", "React", "Media", "Library", "Procedures", "ProcDecide", "Board", "BoardSet", "Pairs", "PairList", "Stickers", "Sticker"].forEach(function (n) {
+    ["Init", "List", "Post", "MarkRead", "React", "Media", "Library", "Procedures", "ProcDecide", "Board", "BoardSet", "Pairs", "PairList", "PairPost", "Stickers", "Sticker"].forEach(function (n) {
       o['ui' + n] = function () {
         var a = Array.prototype.slice.call(arguments);
         return MODE === 'owner' ? r['ui' + n].apply(r, a) : r['k' + n].apply(r, [KEY].concat(a));
@@ -620,7 +623,7 @@ var Tri3D = (function () {
   }
 
   var S = {
-    me: 'תמיר', room: 'team', view: null,
+    me: 'תמיר', room: 'team', view: null, pair: null, // pair = the open pair of agents he writes to
     members: { team: [], private: [] },
     cache: { team: [], private: [] }, previews: { team: {}, private: {} }, sig: { team: '', private: '' },
     loaded: { team: false, private: false }, noAccess: false,
@@ -630,7 +633,7 @@ var Tri3D = (function () {
     outbox: [], marking: {}, toBottom: true, fresh: 0, pop: '', rxHold: {}, wi: 0,
     media: {}, loading: {}, failed: {},
     player: { key: '', audio: null, dur: 0 },
-    asking: false, rec: null, spin: 0, tapAt: 0, prop: false, pre: {}, listMs: 0, back: 0, resending: false
+    aside: null, pairText: {}, pairEnd: false, asking: false, rec: null, spin: 0, tapAt: 0, prop: false, pre: {}, listMs: 0, back: 0, resending: false
   };
 
   /* ---------- small helpers ---------- */
@@ -702,6 +705,7 @@ var Tri3D = (function () {
   function toName(n) { return n === 'all' ? 'לכולם' : 'ל' + n.replace(/^ה/, ''); }
   /** "לצוות", "ללקוח ול..." : who hears this. Always on screen while typing and while recording. */
   function toLine(room, to) { var n = to === 'all' ? 'לצוות' : toName(to); return room === 'private' ? (to === 'all' ? 'פרטי' : 'פרטי, ' + n) : n; }
+  function pairTo(p) { return toName(p.a) + ' ו' + toName(p.b); }
   function others(room) { return (S.members[room] || []).filter(function (n) { return n !== S.me; }); }
 
   /* ---------- emoji: 3D pictures (Noto Emoji 3D); what is stored and sent stays the Unicode character ---------- */
@@ -884,8 +888,8 @@ var Tri3D = (function () {
   function unread(room) { return (S.cache[room] || []).filter(function (m) { return m.status && m.status[S.me] === 'pending' && !S.marking[m.id]; }).length; }
 
   function chrome() {
-    D.room = S.view ? 'team' : S.room; document.body.classList.toggle('view', !!S.view);
-    $('foot').hidden = !!S.view; $('back').hidden = !S.view;
+    D.room = S.view ? 'team' : S.room; document.body.classList.toggle('view', !!S.view); document.body.classList.toggle('pair', !!S.pair);
+    $('foot').hidden = !!S.view && !S.pair; $('back').hidden = !S.view;
     ['team', 'private'].forEach(function (r) {
       var on = r === S.room && !S.view, t = $('room-' + r), n = on ? 0 : unread(r);
       t.setAttribute('aria-selected', on); t.classList.toggle('active', on);
@@ -901,16 +905,16 @@ var Tri3D = (function () {
     $('more').classList.toggle('hint', S.prop); $('more').setAttribute('aria-label', (PLACES ? 'עוד מקומות ותצוגה' : 'תצוגה') + (S.prop ? ', ' + WAITS : '')); hist();
     var typing = !!(T.value.trim() || S.att), F = $('foot');
     F.className = [typing ? 'typing' : '', S.rec ? 'rec recording' : '', S.spin ? 'sending' : '', typing || S.rec || S.spin ? 'go' : ''].join(' ').trim();
-    var priv = S.room === 'private', to = S.to[S.room] || others(S.room)[0] || 'all', only = others(S.room).length < 2 && priv, who = toName(to);
+    var pr = S.pair, priv = S.room === 'private' && !pr, to = S.to[S.room] || others(S.room)[0] || 'all', only = others(S.room).length < 2 && priv, who = pr ? pairTo(pr) : toName(to), line = pr ? who : toLine(S.room, to);
     var pic = S.att && S.att.kind === 'image', blind = pic && (to === 'all' ? others(S.room) : [to]).some(function (n) { return n === 'הפנומן' || n === 'מיוז'; });
     T.placeholder = pic ? 'מה רואים בתמונה?' : priv ? 'הודעה פרטית' : 'הודעה ' + who;
-    $('tl').textContent = toLine(S.room, to); $('recto').textContent = S.rec ? toLine(S.rec.room, S.rec.to) : '';
+    $('tl').textContent = line; $('recto').textContent = S.rec ? recTo(S.rec) : '';
     T.dir = /\p{L}/u.test(T.value) ? dirOf(T.value) : 'rtl';
     T.setAttribute('aria-label', 'הודעה ' + (priv ? 'פרטית ' : '') + who);
     if ($('to').dataset.n !== to) { $('to').replaceChildren(tok(to)); $('to').dataset.n = to; }
-    $('to').disabled = only;
+    $('to').disabled = only; $('to').hidden = !!pr; $('clip').setAttribute('aria-label', pr ? "הוספת אימוג'י" : "הוספת אימוג'י, תמונה או קובץ");
     $('to').setAttribute('aria-label', 'הנמען, ' + (to === 'all' ? 'כולם' : to) + (only ? '' : '. להחלפה'));
-    $('main').setAttribute('aria-label', S.rec ? 'שליחת ההקלטה ' + toLine(S.rec.room, S.rec.to) : typing ? 'שליחה ' + toLine(S.room, to) : 'הקלטת הודעה קולית ' + toLine(S.room, to));
+    $('main').setAttribute('aria-label', S.rec ? 'שליחת ההקלטה ' + recTo(S.rec) : typing ? 'שליחה ' + line : 'הקלטת הודעה קולית ' + line);
     $('replybar').hidden = !S.reply;
     if (S.reply) { $('replybar').querySelector('b').textContent = 'תשובה ' + toName(S.reply.author); $('replytext').textContent = S.reply.text; }
     $('attbar').hidden = !S.att;
@@ -922,14 +926,18 @@ var Tri3D = (function () {
     key.to(typing || S.rec || S.spin ? 1 : 0);
   }
 
+  function recTo(R) { return R.pair ? pairTo(R.pair) : toLine(R.room, R.to); }
+  /** Everything that stands at the bottom of the screen: the composer, the way back, or both in a pair. */
+  function bottomH() { return (S.view ? $('back').offsetHeight : 0) + (!S.view || S.pair ? $('foot').offsetHeight : 0) + 28; }
+
   function onScroll() {
     var up = L.scrollHeight - L.clientHeight - L.scrollTop, dn = $('down');
     $('head').classList.toggle('small', S.view ? L.scrollTop > 24 : up > 48);
-    dn.hidden = up < 320 || !!S.rec || !!S.view;
-    if (up < 160) S.fresh = 0;
-    var b = dn.querySelector('.badge'); b.hidden = !S.fresh; b.textContent = S.fresh || '';
-    dn.setAttribute('aria-label', 'להודעה האחרונה' + (S.fresh ? ', ' + S.fresh + ' חדשות' : ''));
-    if (!dn.hidden) dn.style.bottom = $('foot').offsetHeight + 28 + 'px';
+    dn.hidden = up < 320 || !!S.rec || !!S.view && !S.pair;
+    if (up < 160 && !S.pair) S.fresh = 0;
+    var b = dn.querySelector('.badge'), n = S.pair ? 0 : S.fresh; b.hidden = !n; b.textContent = n || '';
+    dn.setAttribute('aria-label', 'להודעה האחרונה' + (n ? ', ' + n + ' חדשות' : ''));
+    if (!dn.hidden) dn.style.bottom = bottomH() + 'px';
   }
   L.addEventListener('scroll', onScroll, { passive: true });
   $('down').addEventListener('click', function () { L.scrollTo({ top: 1e9, behavior: Tri3D.reduced() ? 'auto' : 'smooth' }); });
@@ -1060,7 +1068,7 @@ var Tri3D = (function () {
     var B = $('toast'), used = false; clearTimeout(tt); if (B.gone) { B.gone(); }
     B.gone = function () { B.gone = null; if (!used && gone) gone(); };
     B.replaceChildren(h('span', {}, t), b ? h('button', { on: function () { used = true; hideToast(); f(); } }, b) : '');
-    B.style.bottom = (S.view ? $('back') : $('foot')).offsetHeight + 28 + 'px'; B.hidden = false; tt = setTimeout(hideToast, 8000);
+    B.style.bottom = bottomH() + 'px'; B.hidden = false; tt = setTimeout(hideToast, 8000);
   }
   function hideToast() { var B = $('toast'); B.hidden = true; clearTimeout(tt); if (B.gone) B.gone(); }
 
@@ -1392,7 +1400,7 @@ var Tri3D = (function () {
     Object.keys(S.media).forEach(function (k) { URL.revokeObjectURL(S.media[k].url); }); S.media = {}; S.pre = {}; S.prop = false;
     store(CACHE_KEY, null); clearTimeout(S.timer); S.noAccess = true; stopSay(); stopPlayer(); close(); closeViewer();
     S.cache = { team: [], private: [] }; S.previews = { team: {}, private: {} }; S.sig = { team: '', private: '' }; NODES = { team: {}, private: {} }; S.outbox = [];
-    S.view = null; if (PLACES_ON) placesWipe();
+    leaveView(); if (PLACES_ON) placesWipe();
     setNet('אין גישה. צריך לפתוח את החדר מהקישור האישי.'); render();
   }
 
@@ -1401,11 +1409,12 @@ var Tri3D = (function () {
   function grow() { T.style.height = ''; T.parentNode.classList.toggle('full', !!T.value && T.scrollHeight > 148); if (T.value) { var w = Math.min(148, T.scrollHeight); if (w > T.offsetHeight) T.style.height = w + 'px'; } }
   function post(o, blob) {
     var p = { id: newId(), room: o.room, text: o.text || '', to: o.to, replyTo: o.reply ? o.reply.id : '', pv: o.reply ? { author: o.reply.author, text: o.reply.text } : null, att: o.att || null, failed: false, sent: false, ts: new Date().toISOString() };
+    if (o.pair) { p.room = 'pair'; p.pair = o.pair.id; } // no recipient, no reply, and the room's own are left as they are
     if (blob) { // kept locally, so it plays or shows at once
       var type = blobType(o.att.mime, o.att.kind);
       S.media[mkey(p.room, p.id, 'full')] = { url: URL.createObjectURL(type === blob.type ? blob : new Blob([blob], { type: type })), mime: type, name: o.att.name, thumb: false };
     }
-    S.tapAt = Date.now(); S.outbox.push(p); clearReply(); S.toBottom = true; trySend(p);
+    S.tapAt = Date.now(); S.outbox.push(p); if (p.pair) S.pairEnd = true; else { clearReply(); S.toBottom = true; } trySend(p);
   }
   /** Not an answer of our server (its refusals are one lower-case word): the network, or an error page on the way. */
   function lost(e) { return !/^[a-z_]+$/.test((e && e.message) || ''); }
@@ -1414,21 +1423,22 @@ var Tri3D = (function () {
     var p = S.outbox.filter(function (x) { return x.failed && x.net && (x.tries || 0) < 5; })[0]; if (!p || S.resending) return;
     p.tries = (p.tries || 0) + 1; S.resending = true; trySend(p, true);
   }
+  function repaint(p) { if (p.pair) { if (S.pair && S.pair.id === p.pair) draw(); } else if (p.room === S.room) render(); }
   function trySend(p, again) {
     p.failed = false; p.sent = false; if (!again) S.sentAt = Date.now();
     var turning = !again, land = function () { if (again) S.resending = false; if (!turning) return; turning = false; S.spin--; key.land(); chrome(); };
     if (turning) { S.spin++; setTimeout(land, 1200); } // the key is free again quickly, the bubble keeps showing "שולח"
-    if (p.room === S.room) render();
-    RUN()
-      .withSuccessHandler(function () { p.sent = true; land(); if (p.room === S.room) render(); poll(); resend(); })
-      .withFailureHandler(function (e) { p.failed = true; p.net = lost(e); land(); if (p.room === S.room) { if (!again) S.toBottom = true; render(); } }) // same id on retry, the server dedupes
-      .uiPost(p.room, p.id, p.text, p.to, p.replyTo, p.att || null);
+    repaint(p);
+    var r = RUN()
+      .withSuccessHandler(function () { p.sent = true; land(); repaint(p); if (p.pair && S.pair && S.pair.id === p.pair) fetchView(); poll(); resend(); })
+      .withFailureHandler(function (e) { p.failed = true; p.net = lost(e); land(); if (!again && p.pair) S.pairEnd = true; else if (!again && p.room === S.room) S.toBottom = true; repaint(p); }); // same id on retry, the server dedupes
+    if (p.pair) r.uiPairPost(p.pair, p.id, p.text, p.att || null); else r.uiPost(p.room, p.id, p.text, p.to, p.replyTo, p.att || null);
   }
   function curTo() { return S.to[S.room] || others(S.room)[0] || 'all'; }
   function sendText() {
     var t = T.value, a = S.att; if (!t.trim() && !a) return; S.tapAt = Date.now();
     if (t.length > 20000) { setNet('ההודעה ארוכה מדי'); return; }
-    var o = { room: S.room, text: t.trim() ? t : '', to: curTo(), reply: S.reply };
+    var o = { room: S.room, pair: S.pair, text: t.trim() ? t : '', to: curTo(), reply: S.reply };
     T.value = ''; S.att = null; grow();
     if (!a) { post(o); return; }
     chrome();
@@ -1462,13 +1472,13 @@ var Tri3D = (function () {
     if (S.rec || S.asking) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { setNet('ההקלטה לא נתמכת כאן. אפשר לצרף קובץ שמע מכפתור הפלוס.'); return; }
     hideToast(); stopSay(); if (S.player.audio && !S.player.audio.paused) S.player.audio.pause(); // the microphone must not record the room's own playback
-    var room = S.room; S.asking = true;
+    var room = S.room, pair = S.pair; S.asking = true;
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true, channelCount: 1 } }).then(function (stream) {
       S.asking = false;
-      if (room !== S.room || S.view) { stream.getTracks().forEach(function (t) { t.stop(); }); return; } // he moved on while the permission question was open
+      if (room !== S.room || pair !== S.pair || S.view && !pair) { stream.getTracks().forEach(function (t) { t.stop(); }); return; } // he moved on while the permission question was open
       var mime = pickRecMime(), rec;
       try { rec = mime ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 64000 }) : new MediaRecorder(stream); } catch (_) { rec = new MediaRecorder(stream); }
-      var R = S.rec = { stream: stream, rec: rec, mime: mime, chunks: [], levels: [], level: 0, n: 0, start: Date.now(), dur: 0, room: room, to: curTo(), reply: S.reply, timer: null, ctx: null, an: null, buf: null, send: false };
+      var R = S.rec = { stream: stream, rec: rec, mime: mime, chunks: [], levels: [], level: 0, n: 0, start: Date.now(), dur: 0, room: room, pair: pair, to: curTo(), reply: S.reply, timer: null, ctx: null, an: null, buf: null, send: false };
       rec.ondataavailable = function (e) { if (e.data && e.data.size) R.chunks.push(e.data); };
       rec.onstop = function () { finishRec(R); };
       try {
@@ -1508,7 +1518,7 @@ var Tri3D = (function () {
     if (blob.size > MAX_FILE) { setNet('ההקלטה גדולה מדי'); return; }
     var base = type.split(';')[0].toLowerCase(), ext = base === 'audio/mp4' ? '.m4a' : base === 'audio/ogg' ? '.ogg' : '.webm', wave = [], V = R.levels, N = 40;
     for (var i = 0; i < N; i++) { var a = Math.floor(i * V.length / N), b = Math.max(a + 1, Math.floor((i + 1) * V.length / N)), mx = 0; for (var j = a; j < b && j < V.length; j++) mx = Math.max(mx, V[j]); wave.push(Math.round(mx * 9)); }
-    readB64(blob, function (b64) { post({ room: R.room, to: R.to, reply: R.reply, att: { kind: 'voice', mime: base, name: 'voice' + ext, b64: b64, dur: Math.round(R.dur * 10) / 10, wave: wave, size: blob.size } }, blob); }, function () { setNet('ההקלטה לא נשמרה'); });
+    readB64(blob, function (b64) { post({ room: R.room, pair: R.pair, to: R.to, reply: R.reply, att: { kind: 'voice', mime: base, name: 'voice' + ext, b64: b64, dur: Math.round(R.dur * 10) / 10, wave: wave, size: blob.size } }, blob); }, function () { setNet('ההקלטה לא נשמרה'); });
   }
 
   /* ---------- reply / rooms ---------- */
@@ -1528,7 +1538,16 @@ var Tri3D = (function () {
     S.fresh = 0; S.wi = 0; stopSay(); stopPlayer(); hideToast(); close(); S.toBottom = true;
     L.classList.remove('sw'); void L.offsetWidth; L.classList.add('sw'); render(); poll();
   }
-  function leaveView() { S.view = null; delete BOX.dataset.void; }
+  function leaveView() { leavePair(); S.view = null; delete BOX.dataset.void; }
+  /** The one composer serves a pair too. What he was writing in the room waits aside, whole: words, file, reply, recipient. */
+  function enterPair(p) {
+    S.aside = { text: T.value, att: S.att, reply: S.reply, prevTo: S.prevTo }; S.att = S.reply = S.prevTo = null;
+    S.pair = p; S.pairEnd = true; T.value = S.pairText[p.id] || ''; grow();
+  }
+  function leavePair() {
+    if (!S.pair) return; S.pairText[S.pair.id] = T.value; S.pair = null;
+    var o = S.aside; T.value = o.text; S.att = o.att; S.reply = o.reply; S.prevTo = o.prevTo; S.aside = null; grow();
+  }
 
   /* ---------- emoji panel ---------- */
 
@@ -1571,7 +1590,7 @@ var Tri3D = (function () {
       clearTimeout(tm); tm = setTimeout(function () { show(!LIST); }, 120);
     });
     pb.append(ttl, tones, grid);
-    open("אימוג'י", !onPick && FLAGS.stickers ? stickerSeg('emoji') : null, inp, cats, pb, line, h('div', { cls: 'pf' }, onPick ? act('סגור', close, '') : act('סיום', close, 'pri')));
+    open("אימוג'י", !onPick && FLAGS.stickers && !S.pair ? stickerSeg('emoji') : null, inp, cats, pb, line, h('div', { cls: 'pf' }, onPick ? act('סגור', close, '') : act('סיום', close, 'pri')));
     pv(); show(); needList(show);
   }
 
@@ -1586,6 +1605,7 @@ var Tri3D = (function () {
     open('נמען', h('h2', {}, 'למי ההודעה?'), box, act('סגור', close, 'quiet'));
   });
   $('clip').addEventListener('click', function () {
+    if (S.pair) return panel(); // two of the agents read only text: words, emoji and a recording
     function tile(t, pic, f, c) { return h('button', { cls: 'tile ' + (c || ''), on: f }, pic, h('span', {}, t)); }
     open('הוספה להודעה', h('div', { cls: FLAGS.stickers ? 'two' : 'three' }, FLAGS.stickers ? stickerTile(tile) : null, tile("אימוג'י", em('😂'), function () { panel(); }),
       tile('תמונה', ico(X.img), function () { close(); $('fimg').click(); }), tile('קובץ', ico(X.file), function () { close(); $('file').click(); })), act('סגור', close, 'quiet'));
@@ -1617,7 +1637,7 @@ var Tri3D = (function () {
     if (!FLAGS.library || Date.now() - propAt < 300000) return; propAt = Date.now();
     ask2('Library', [], function (r) { if (S.noAccess) return; DATA.lib = r; noteProp('lib', r); if (S.view === 'lib') draw(); }, function () {});
   }
-  function placesWipe() { DATA = {}; STK = null; Object.keys(STKURL).forEach(function (k) { URL.revokeObjectURL(STKURL[k]); }); STKURL = {}; SQ = []; }
+  function placesWipe() { DATA = {}; S.pairText = {}; STK = null; Object.keys(STKURL).forEach(function (k) { URL.revokeObjectURL(STKURL[k]); }); STKURL = {}; SQ = []; }
   function ask2(fn, args, ok, bad) { var r = RUN().withSuccessHandler(ok).withFailureHandler(bad || function () { toast('לא הצלחתי, אפשר לנסות שוב'); }); r['ui' + fn].apply(r, args); }
   function two(a, b) { return h('span', { cls: 'duo' }, tok(a), tok(b)); }
   function head(t, sub) { return h('div', { cls: 'ph' }, h('h1', {}, t), sub ? h('p', {}, sub) : null); }
@@ -1626,21 +1646,24 @@ var Tri3D = (function () {
 
   var LOAD = { lib: ['Library'], proc: ['Procedures'], board: ['Board'], pairs: ['Pairs'], pair: ['PairList'] };
   function goView(v, arg) {
-    if (S.rec) return; propGo = v === 'proc' && S.prop; S.view = v; ARG = arg || null; close(); hideToast(); stopSay(); stopPlayer(); L.scrollTop = 0;
+    if (S.rec) return; leavePair(); propGo = v === 'proc' && S.prop; S.view = v; ARG = arg || null; if (v === 'pair') enterPair(arg); close(); hideToast(); stopSay(); stopPlayer(); L.scrollTop = 0;
     $('back').firstElementChild.textContent = v === 'proc' ? 'חזרה לספרייה' : v === 'pair' ? 'חזרה לשיחות' : 'חזרה לשיחה';
     var k = v + (arg ? arg.id : ''); if (DATA[k]) draw(); else { BOX.className = 'void'; BOX.replaceChildren(voidEl('load')); chrome(); } fetchView();
   }
-  var viewAt = 0, DECIDING = '';
+  var viewAt = 0, viewN = 0, viewGot = 0, DECIDING = '';
   function refreshView() { if (Date.now() - viewAt > (S.view === 'pair' ? 9000 : 30000)) fetchView(); }
   function fetchView() {
-    var v = S.view, a = ARG, k = v + (a ? a.id : ''); viewAt = Date.now();
-    ask2(LOAD[v][0], a ? [a.id] : [], function (r) { noteProp(v, r); if (JSON.stringify(DATA[k]) === JSON.stringify(r)) return; DATA[k] = r; if (S.view === v && ARG === a) draw(); }, function (e) {
+    var v = S.view, a = ARG, k = v + (a ? a.id : ''), n = ++viewN; viewAt = Date.now();
+    ask2(LOAD[v][0], a ? [a.id] : [], function (r) { if (n < viewGot) return; viewGot = n; noteProp(v, r); if (v === 'pair') gotPair(a.id, r); if (JSON.stringify(DATA[k]) === JSON.stringify(r)) return; DATA[k] = r; if (S.view === v && ARG === a) draw(); }, function (e) {
       if (e && e.message === 'denied') return denied();
       if (S.view === v && DATA[k] && DATA[k].typing && DATA[k].typing.length) { DATA[k].typing = []; draw(); }
       if (S.view !== v || DATA[k]) return; BOX.className = 'void'; BOX.replaceChildren(h('div', { cls: 'empty' }, h('h2', {}, 'לא נטען'), h('p', {}, 'החיבור לא הצליח.'), act('לנסות שוב', function () { goView(v, a); }, 'pri')));
     });
   }
-  function draw() { var t = L.scrollTop; BOX.className = ''; delete BOX.dataset.void; BOX.replaceChildren.apply(BOX, VIEWS[S.view](DATA[S.view + (ARG ? ARG.id : '')]).filter(Boolean)); L.scrollTop = t; chrome();
+  /** What the list already has is no longer on its way. */
+  function gotPair(id, r) { var have = {}; (r.messages || []).forEach(function (m) { have[m.id] = true; }); var n = S.outbox.length; S.outbox = S.outbox.filter(function (p) { return !(p.pair === id && have[p.id]); }); if (n !== S.outbox.length) delete DATA['pair' + id]; }
+  function draw() { if (S.pair && !DATA['pair' + S.pair.id]) return chrome(); // still loading: drawn when the list is here
+    var t = L.scrollTop, end = S.pair && (S.pairEnd || L.scrollHeight - t - L.clientHeight < 160); S.pairEnd = false; BOX.className = ''; delete BOX.dataset.void; BOX.replaceChildren.apply(BOX, VIEWS[S.view](DATA[S.view + (ARG ? ARG.id : '')]).filter(Boolean)); chrome(); L.scrollTop = end ? L.scrollHeight : t; if (S.pair) { paintPlayer(); paintSay(); }
     var w = propGo && S.view === 'proc' && BOX.querySelector('.prop'); if (w) { propGo = false; w.scrollIntoView({ block: 'center' }); } onScroll(); }
   $('back').firstElementChild.addEventListener('click', backView);
 
@@ -1687,16 +1710,19 @@ var Tri3D = (function () {
         return h('button', { cls: 'tk ' + t.state, on: function () { task(t); } }, st3(MARK[t.state] || 0), h('span', { dir: 'auto' }, t.title), h('small', { cls: 'wait' }, t.due || '', t.waitsFor && t.state !== 'done' ? tok(t.waitsFor) : null)); }))); });
       if (!ts.length) out.push(none('אין משימות בסינון הזה.')); return out;
     },
-    pairs: function (r) { return [head('שיחות בזוגות', 'הכל גלוי לך. החלטות חוזרות לחדר הצוות'), h('div', { cls: 'ls' }, (r.pairs || []).map(function (p) { return lrow(two(p.a, p.b), p.a + ' ו' + p.b, p.last || 'עוד לא דיברו השבוע', h('span', { cls: 'le' }, p.ts ? h('small', {}, whenShort(p.ts)) : null, p.unread && S.me !== 'תמיר' ? h('span', { cls: 'badge' }, String(p.unread)) : null), function () { goView('pair', p); }); }))]; },
+    pairs: function (r) { return [head('שיחות בזוגות', 'אפשר לקרוא ולכתוב בכל שיחה. החלטות חוזרות לחדר הצוות'), h('div', { cls: 'ls' }, (r.pairs || []).map(function (p) { return lrow(two(p.a, p.b), p.a + ' ו' + p.b, p.last || 'עוד לא דיברו השבוע', h('span', { cls: 'le' }, p.ts ? h('small', {}, whenShort(p.ts)) : null, p.unread && S.me !== 'תמיר' ? h('span', { cls: 'badge' }, String(p.unread)) : null), function () { goView('pair', p); }); }))]; },
     pair: function (r) {
-      var p = ARG, out = [head(p.a + ' ו' + p.b, 'הם מדברים, אתה קורא')], g = null, day = '', ms = r.messages || [];
+      var p = ARG, out = [head(p.a + ' ו' + p.b, 'מה שתכתוב כאן יגיע לשניהם')], g = null, day = '', ms = r.messages || [], mine = S.outbox.filter(function (x) { return x.pair === p.id; });
       var ty = typers(r.typing, [p.a, p.b], ms), row = ty.length ? h('div', { cls: 'pty' }, typingRow(ty)) : null; // only when the server says so
-      if (!ms.length) return row ? out.concat(row) : out.concat(h('div', { cls: 'empty slim' }, two(p.a, p.b), h('h2', {}, 'עוד לא דיברו'), h('p', {}, 'כשהם יתחילו, תוכל לקרוא הכל כאן.')));
+      if (!ms.length && !mine.length) return row ? out.concat(row) : out.concat(h('div', { cls: 'empty slim' }, two(p.a, p.b), h('h2', {}, 'עוד לא דיברו'), h('p', {}, 'כשהם יתחילו, תוכל לקרוא הכל כאן. אפשר גם לכתוב לשניהם.')));
       if (r.more) out.push(h('p', { cls: 'note mid' }, 'מוצגות ההודעות האחרונות'));
-      ms.forEach(function (m) {
+      ms.map(function (m) { return [m, null]; }).concat(mine.map(function (x) { return [outMsg(x), x]; })).forEach(function (y) {
+        var m = y[0], x = y[1], own = m.author === S.me, att = m.attachment, said = typed(m) ? m.text : '';
         var d = dayKey(m.ts); if (d !== day) { day = d; g = null; out.push(h('div', { cls: 'day' }, dayName(m.ts))); }
-        if (!g || g.dataset.n !== m.author) { g = h('div', { cls: 'grp' + (m.author === p.b ? ' far' : ''), 'data-n': m.author }, h('div', { cls: 'gh' }, tok(m.author), m.author)); out.push(g); }
-        g.append(h('article', { cls: 'b msg', 'data-id': m.id }, h('p', { cls: 'text', dir: 'auto' }, linkify(label(m))), speech.voice && speakable(m.text || '') ? sayBtn(m) : null, h('div', { cls: 'mt' }, h('span', { cls: 'time' }, fmtTime(m.ts)))));
+        if (!g || g.dataset.n !== m.author) { g = h('div', { cls: 'grp' + (m.author === p.b ? ' far' : ''), 'data-n': m.author, 'data-a': own ? 'tamir' : null }, own ? null : h('div', { cls: 'gh' }, tok(m.author), m.author)); out.push(g); }
+        g.append(h('article', { cls: 'b msg' + (own ? ' mine' : '') + (att ? ' voice wide' : ''), 'data-id': m.id }, att ? audioEl(m, att, 'pair') : null, said || !att ? h('p', { cls: 'text' + (onlyEmoji(m.text) ? ' jumbo' : ''), dir: 'auto' }, linkify(said || m.text)) : null,
+          att && m.transcript ? h('p', { cls: 'tx transcript', dir: 'auto' }, h('b', { cls: 'tlabel' }, 'תמליל'), ' ', rich(m.transcript)) : null, !own && speech.voice && speakable(m.text || '') ? sayBtn(m) : null,
+          h('div', { cls: 'mt' }, own ? h('span', { cls: 'st' + (x && x.failed ? ' bad' : '') }, mark(m, x), statusText(m, x)) : null, h('span', { cls: 'time' }, fmtTime(m.ts))), x && x.failed ? h('button', { cls: 'ask warn', on: function () { trySend(x); } }, 'לנסות לשלוח שוב') : null));
       });
       return out.concat(row || [], h('p', { cls: 'note mid' }, 'מה שיוחלט כאן יופיע כסיכום בחדר הצוות'));
     }
