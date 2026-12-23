@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl" data-set="mix" data-mic="a" data-room="team" data-theme="paper" data-size="m">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MigqI55ei8qkoUM9SDlHi0Znv2AwswqL00VlG/pX6Qk=' 'sha256-hGhSzH5veuOvCJ7VjcZDGzd3AuONqvCNSt8mKkKVZak=' 'sha256-LhEI0eSnGzzT3sZtlgtE4GzEeBHXnLyEp/Hv5zWMy6Q=' 'sha256-yZONNVI3GKSAwCjena4ZdQPJH7H+5exbMJyBj8w7P0g='; style-src 'sha256-kTknMpVKMNR+Dvb91Soug+3dgRGNzEsI/54rK0BV4Ds='; font-src data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MigqI55ei8qkoUM9SDlHi0Znv2AwswqL00VlG/pX6Qk=' 'sha256-hGhSzH5veuOvCJ7VjcZDGzd3AuONqvCNSt8mKkKVZak=' 'sha256-LhEI0eSnGzzT3sZtlgtE4GzEeBHXnLyEp/Hv5zWMy6Q=' 'sha256-34Bi4PladQ7hOcIRtEwAGYa+YRE2PFyTRwnuqc+g1E0='; style-src 'sha256-kTknMpVKMNR+Dvb91Soug+3dgRGNzEsI/54rK0BV4Ds='; font-src data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -1630,7 +1630,7 @@ var Tri3D = (function () {
     $('back').firstElementChild.textContent = v === 'proc' ? 'חזרה לספרייה' : v === 'pair' ? 'חזרה לשיחות' : 'חזרה לשיחה';
     var k = v + (arg ? arg.id : ''); if (DATA[k]) draw(); else { BOX.className = 'void'; BOX.replaceChildren(voidEl('load')); chrome(); } fetchView();
   }
-  var viewAt = 0;
+  var viewAt = 0, DECIDING = '';
   function refreshView() { if (Date.now() - viewAt > (S.view === 'pair' ? 9000 : 30000)) fetchView(); }
   function fetchView() {
     var v = S.view, a = ARG, k = v + (a ? a.id : ''); viewAt = Date.now();
@@ -1669,8 +1669,12 @@ var Tri3D = (function () {
       var pp = r.proposal;
       return [head('הנהלים שלנו', version(r)),
         h('article', { cls: 'doc' }, (r.sections || []).map(function (x) { return [h('h2', { dir: 'auto' }, x.title), h('p', { dir: 'auto' }, linkify(x.text))]; }).reduce(function (a, b) { return a.concat(b); }, [])),
-        pp ? h('div', { cls: 'ls prop' }, lrow(tok(pp.author), pp.author + ' ' + (SHE[pp.author] ? 'מציעה' : 'מציע') + ' שינוי', pp.text, h('span', { cls: 'cue' }, 'לראות'), function () {
-          function dec(d) { return function () { close(); ask2('ProcDecide', [pp.id, d], function () { delete DATA.lib; fetchView(); toast(d === 'approve' ? 'אושר, גרסה ' + (r.version + 1) : 'לא אושר'); }); }; }
+        pp && pp.id === DECIDING ? h('p', { cls: 'note', role: 'status' }, 'שומר את ההחלטה שלך') : pp ? h('div', { cls: 'ls prop' }, lrow(tok(pp.author), pp.author + ' ' + (SHE[pp.author] ? 'מציעה' : 'מציע') + ' שינוי', pp.text, h('span', { cls: 'cue' }, 'לראות'), function () {
+          function dec(d) { return function () { function show() { if (S.view === 'proc') draw(); if (S.view) fetchView(); }
+            close(); if (DECIDING) return; DECIDING = pp.id; draw(); var left = 2;
+            (function go() { ask2('ProcDecide', [pp.id, d], function () { DECIDING = ''; delete DATA.lib; if (DATA.proc) DATA.proc.proposal = null; show(); toast(d === 'approve' ? 'אושר, גרסה ' + (r.version + 1) : 'לא אושר'); },
+              function () { if (left--) { setTimeout(go, 2500); return; } DECIDING = ''; show(); toast('ההחלטה לא נשמרה, אפשר לנסות שוב'); }); })(); // the same answer twice is one decision on the server
+          }; }
           open('הצעת שינוי', h('div', { cls: 'from' }, tok(pp.author), pp.author), h('p', { cls: 'big', dir: 'auto' }, linkify(pp.text)), act('לאשר, זו תהיה גרסה ' + (r.version + 1), dec('approve'), 'send'), h('div', { cls: 'two' }, act('לא לאשר', dec('reject'), ''), act('להחליט אחר כך', close, 'quiet')));
         })) : null, h('p', { cls: 'note' }, 'רק אתה מאשר שינויים.')];
     },
