@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl" data-set="mix" data-mic="a" data-room="team" data-theme="paper" data-size="m">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MigqI55ei8qkoUM9SDlHi0Znv2AwswqL00VlG/pX6Qk=' 'sha256-hGhSzH5veuOvCJ7VjcZDGzd3AuONqvCNSt8mKkKVZak=' 'sha256-LhEI0eSnGzzT3sZtlgtE4GzEeBHXnLyEp/Hv5zWMy6Q=' 'sha256-34Bi4PladQ7hOcIRtEwAGYa+YRE2PFyTRwnuqc+g1E0='; style-src 'sha256-kTknMpVKMNR+Dvb91Soug+3dgRGNzEsI/54rK0BV4Ds='; font-src data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MigqI55ei8qkoUM9SDlHi0Znv2AwswqL00VlG/pX6Qk=' 'sha256-hGhSzH5veuOvCJ7VjcZDGzd3AuONqvCNSt8mKkKVZak=' 'sha256-LhEI0eSnGzzT3sZtlgtE4GzEeBHXnLyEp/Hv5zWMy6Q=' 'sha256-xQ5yUVoaB1L2mknoQCu9jlrh0klL/mf5hLWTVkQfVko='; style-src 'sha256-kTknMpVKMNR+Dvb91Soug+3dgRGNzEsI/54rK0BV4Ds='; font-src data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -1761,8 +1761,13 @@ var Tri3D = (function () {
     })(SQ.shift());
   }
   function stickerPic(id, name, move) { var i = h('img', { alt: name }), a = h('img', { alt: '', cls: 'an' }), b = h('span', { cls: 'stk' }, i, a), t; stickerURL(id, true, function (u) { i.src = u; }, function () { b.classList.add('bad'); b.append(name); });
-    b.play = function () { if (Tri3D.reduced()) return; stickerURL(id, false, function (u) { clearTimeout(t); a.onload = function () { b.classList.add('on'); t = setTimeout(function () { b.classList.remove('on'); }, 2490); }; a.src = ''; a.src = u; }); }; if (move) b.play(); return b; }
-  function stickerEl(m, att) { var p = stickerPic(att.id, att.name, false); return h('button', { cls: 'sbt', 'aria-label': 'מדבקה, ' + att.name + '. הקשה מנגנת', on: function () { p.play(); } }, p); }
+    b.play = function (times) { if (Tri3D.reduced()) return; stickerURL(id, false, function (u) { clearTimeout(t); a.onload = function () { b.classList.add('on'); t = setTimeout(function () { b.classList.remove('on'); }, 2490 * (times > 1 ? times : 1)); }; a.src = ''; a.src = u; }); }; if (move) b.play(); return b; }
+  /* a sticker in the talk moves by itself, three rounds, each time it comes into view; a tap plays it again */
+  var STKAT = {}, stkEye = window.IntersectionObserver ? new IntersectionObserver(function (es) { es.forEach(function (e) {
+    var k = e.target.stkId; if (!e.isIntersecting || Date.now() - (STKAT[k] || 0) < 8000) return; // the list is redrawn while it is on screen: not from the start again
+    STKAT[k] = Date.now(); e.target.play(3);
+  }); }, { threshold: .6 }) : null;
+  function stickerEl(m, att) { var p = stickerPic(att.id, att.name, false); p.stkId = m.id; if (stkEye) stkEye.observe(p); return h('button', { cls: 'sbt', 'aria-label': 'מדבקה, ' + att.name + '. הקשה מנגנת', on: function () { p.play(); } }, p); }
   function stickerTile(tile) { return tile('המדבקות שלי', ico('<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8l-6 6H6a2 2 0 0 1-2-2z"/><path d="M14 20v-4a2 2 0 0 1 2-2h4M9 10h.01M14 10h.01"/>'), stickerPanel); }
   function stickerSeg(on) { return h('div', { cls: 'seg', role: 'tablist' }, [['emoji', "אימוג'י", function () { panel(); }], ['stickers', 'המדבקות שלי', stickerPanel]].map(function (k) { return h('button', { role: 'tab', 'aria-selected': on === k[0], on: k[2] }, k[1]); })); }
   function stickerPanel() {
