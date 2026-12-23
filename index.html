@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl" data-set="mix" data-mic="a" data-room="team" data-theme="paper" data-size="m">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MigqI55ei8qkoUM9SDlHi0Znv2AwswqL00VlG/pX6Qk=' 'sha256-hGhSzH5veuOvCJ7VjcZDGzd3AuONqvCNSt8mKkKVZak=' 'sha256-LhEI0eSnGzzT3sZtlgtE4GzEeBHXnLyEp/Hv5zWMy6Q=' 'sha256-xhdHC+vEIfGASpVA0HCz00qA+5XxbDff6wc52qKJODI='; style-src 'sha256-kTknMpVKMNR+Dvb91Soug+3dgRGNzEsI/54rK0BV4Ds='; font-src data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MigqI55ei8qkoUM9SDlHi0Znv2AwswqL00VlG/pX6Qk=' 'sha256-hGhSzH5veuOvCJ7VjcZDGzd3AuONqvCNSt8mKkKVZak=' 'sha256-LhEI0eSnGzzT3sZtlgtE4GzEeBHXnLyEp/Hv5zWMy6Q=' 'sha256-m0DmZJpIQpy/ATK3vj45KZWjhyPqpX4+YFwTNSBouJc='; style-src 'sha256-hxLL0X2PDcgAWZc+XMetKGoug7ZD7v7fUhNe8msW39g='; font-src data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -103,7 +103,7 @@ body.has-strip main { padding-top: calc(var(--head-h) + var(--safe-t) + 80px); }
 .mt .i { width: 18px; height: 18px; stroke-width: 3; }
 .b::after { content: ""; display: block; clear: both; }
 .b.sel { box-shadow: 0 0 0 3px var(--accent), var(--lift-2); }
-.qt { margin: 0 0 6px; padding: 8px 12px; border-radius: 12px; font-size: 17px; line-height: 1.3; background: rgb(127 140 170 / .16); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.qt { margin: 0 0 6px; padding: 8px 12px; border-radius: 12px; font-size: 17px; line-height: 1.3; background: rgb(127 140 170 / .16); border-inline-start: 4px solid var(--accent); } .qx { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; opacity: .8; } /* the clip is on the words, not on the box: a box with padding shows half of the next line */
 .qt b { font: 600 16px/1.2 var(--display); display: block; }
 .rxs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; float: inline-start; } .rx { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 16px; background: var(--paper); color: var(--ink); font: 600 16px/1 var(--display); } .rx .em, .rx .emf { width: 22px; height: 22px; font-size: 18px; } .rx.mine { box-shadow: inset 0 0 0 1.5px var(--ink-2); }
 .st { font-size: 15px; } .bad { color: #FFB3AA; } [data-theme="night"] .bad { color: var(--danger); }
@@ -787,7 +787,7 @@ var Tri3D = (function () {
     var b = h('article', { cls: 'b msg' + (me ? ' mine' : '') + (audio ? ' voice' : '') + (stk ? ' sb' : att ? ' wide' : ''), 'data-id': m.id, 'data-author': m.author });
     if (m.replyTo) {
       var pv = S.previews[S.room][m.replyTo] || (p && p.pv);
-      b.append(h('div', { cls: 'qt quote', dir: 'auto' }, pv ? [h('b', {}, pv.author), rich(pv.text)] : 'תשובה להודעה קודמת'));
+      b.append(h('div', { cls: 'qt quote', dir: 'auto' }, pv ? [h('b', {}, pv.author), h('span', { cls: 'qx' }, rich(pv.text))] : 'תשובה להודעה קודמת'));
     }
     if (att) b.append(attEl(m, att));
     var own = typed(m), words = own ? pt.text : '', said = own || !pt.sum ? m.transcript || (own ? '' : m.text) : pt.text; // the card replaces the closing words, never the rest
