@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl" data-set="mix" data-mic="a" data-room="team" data-theme="paper" data-size="m">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MigqI55ei8qkoUM9SDlHi0Znv2AwswqL00VlG/pX6Qk=' 'sha256-hzM8cWtTv4lRZWfNUKvir68IGXHlHbouHbGovuOOWsQ=' 'sha256-LhEI0eSnGzzT3sZtlgtE4GzEeBHXnLyEp/Hv5zWMy6Q=' 'sha256-rXv1gkyff2EOG4mp7ytUjGhGXSzddquBhIS1AUVeB1U='; style-src 'sha256-jTgkePJBuaZDj0xV7NJFWdXLffrT0mctAo5gXc7ZQ6A='; font-src data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MigqI55ei8qkoUM9SDlHi0Znv2AwswqL00VlG/pX6Qk=' 'sha256-hzM8cWtTv4lRZWfNUKvir68IGXHlHbouHbGovuOOWsQ=' 'sha256-LhEI0eSnGzzT3sZtlgtE4GzEeBHXnLyEp/Hv5zWMy6Q=' 'sha256-GdciA/ptntQvz5DpyvRxVSlKHgm37Rgjb8II64gIRr0='; style-src 'sha256-jTgkePJBuaZDj0xV7NJFWdXLffrT0mctAo5gXc7ZQ6A='; font-src data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -1614,7 +1614,7 @@ var Tri3D = (function () {
   function look() { var c = getComputedStyle(document.documentElement).getPropertyValue('--head').trim(), m = document.querySelector('meta[name="theme-color"]'); if (m && c) m.content = c; }
   function settings() {
     function pick(k, v, t) { var b = act(t, function () { setLook(k, v); settings(); }, 'pk'); b.setAttribute('aria-pressed', D[k] === v); return b; }
-    open('תצוגה', h('h2', {}, 'תצוגה'), h('div', { cls: 'two' }, pick('theme', 'paper', 'נייר'), pick('theme', 'night', 'סטודיו לילה'), pick('size', 'm', 'טקסט רגיל'), pick('size', 'l', 'טקסט גדול')), act('סגור', close, 'quiet'));
+    open('תצוגה', h('h2', {}, 'תצוגה'), h('div', { cls: 'two' }, pick('theme', 'paper', 'יום'), pick('theme', 'night', 'לילה'), pick('size', 'm', 'טקסט רגיל'), pick('size', 'l', 'טקסט גדול')), act('סגור', close, 'quiet'));
   }
   var PLACES_ON = FLAGS.library || FLAGS.board || FLAGS.pairs || FLAGS.stickers, PLACES = FLAGS.library || FLAGS.board || FLAGS.pairs;
   $('more').append(ico(PLACES ? X.more : X.look));
@@ -1768,7 +1768,7 @@ var Tri3D = (function () {
       FLAGS.library ? lrow(ico('<path d="M5 4h5v16H5zM10 4h4v16h-4zM15.500 5l3.500-.8 2 15-3.500.8z"/>'), 'ספרייה', S.prop ? WAITS : 'הנהלים והקבצים', S.prop ? h('i', { cls: 'dot' }) : null, function () { goView('lib'); }) : null,
       FLAGS.board ? lrow(ico('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>'), 'לוח שבועי', 'מי עושה מה השבוע', null, function () { goView('board'); }) : null,
       FLAGS.pairs ? lrow(ico('<path d="M4 5h11a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M20 9a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1v3l-4-3h-3"/>'), 'שיחות בזוגות', 'גלויות לך', null, function () { goView('pairs'); }) : null,
-      lrow(ico(X.look), 'תצוגה', 'נייר או לילה, גודל הטקסט', null, settings)), act('סגור', close, 'quiet'));
+      lrow(ico(X.look), 'תצוגה', 'יום או לילה, גודל הטקסט', null, settings)), act('סגור', close, 'quiet'));
   }
 
   /* stickers: pictures come from the room's private storage after sign-in, never from the public site */
