@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl" data-set="mix" data-mic="a" data-room="team" data-theme="paper" data-size="m">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MigqI55ei8qkoUM9SDlHi0Znv2AwswqL00VlG/pX6Qk=' 'sha256-k4YG8f4COK55Z3bKXkVJOlTsHakvFLd1GDhX2z3VwNg=' 'sha256-LhEI0eSnGzzT3sZtlgtE4GzEeBHXnLyEp/Hv5zWMy6Q=' 'sha256-H2vqrD7bYMOxLJReT7Or2cyhl8mxUr/9tb7Rz/iApbA='; style-src 'sha256-tPdo06lBSJNNW7ztFgERkC3Jvn6zH/Ns2qSz1Wm0nsQ='; font-src data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MigqI55ei8qkoUM9SDlHi0Znv2AwswqL00VlG/pX6Qk=' 'sha256-k4YG8f4COK55Z3bKXkVJOlTsHakvFLd1GDhX2z3VwNg=' 'sha256-LhEI0eSnGzzT3sZtlgtE4GzEeBHXnLyEp/Hv5zWMy6Q=' 'sha256-MA/SG/WrJNZtvFk76/CvSPjuI11JTKjxrgWOk120HcI=' 'sha256-6gyEkdQrO5gHrCzFk7l+cJK5iIt7/EwnGVodfqEHF0M='; worker-src 'self'; style-src 'sha256-tPdo06lBSJNNW7ztFgERkC3Jvn6zH/Ns2qSz1Wm0nsQ='; font-src data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -10,6 +10,96 @@
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTUiIGZpbGw9IiMxMDFFMzkiLz48cGF0aCBkPSJNMzUgOSA3NCA0M1E3OSA0OSA3MiA1M0wxNCA5MFEzIDk1IDYgODRMMjMgMTNRMjcgMyAzNSA5WiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTAuNSA4KSBzY2FsZSguMzQgLjMyKSIgZmlsbD0iI0ZGNjEzQiIvPjwvc3ZnPg==">
 <link rel="preconnect" href="https://script.google.com">
 <title>חדר צוות, ניסיון</title>
+<script>
+/* Ringing: asks once whether the phone may ring for a message from Chief, registers sw.js and gives the server the
+ * push address of this browser. The address is the only thing sent. No text ever goes through the push service. */
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbzk531XDrfaoosqHDJBOdR32yZ9gCyjkTZs8_u-7UpnpEbw8IBQI8Kowt1_-cFH7-CmNw/exec', NS = 'trial-', SCOPE = new URL('./', location.href).href, DAY = 86400000;
+  var want = /(?:^|[#&])ring=([a-z-]{3,30})(?:&|$)/.exec(String(location.hash || '').replace(/^#/, ''));
+  if (want) { try { history.replaceState(null, '', location.pathname); } catch (_) {} }
+  function go(place) { window.dispatchEvent(new CustomEvent('ring-open', { detail: place })); }
+  if (want) window.addEventListener('load', function () { go(want[1]); });
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window) || !window.indexedDB) return;
+  navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && typeof e.data.ringOpen === 'string') go(e.data.ringOpen); });
+
+  function get(k) { try { return localStorage.getItem(NS + k) || ''; } catch (_) { return ''; } }
+  function put(k, v) { try { localStorage.setItem(NS + k, v); } catch (_) {} }
+  function call(fn, args) {
+    return fetch(API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: [get('roomKey')].concat(args || []) }) })
+      .then(function (r) { return r.json(); }).then(function (d) { if (d && d.ok) return d.result; throw new Error((d && d.error) || 'error'); });
+  }
+  function remember() { // for sw.js: where to ask, and with which key. Stays on this phone
+    return new Promise(function (done) {
+      var r = indexedDB.open('team-room-ring', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('cfg'); };
+      r.onerror = function () { done(); };
+      r.onsuccess = function () { try { var t = r.result.transaction('cfg', 'readwrite'); t.objectStore('cfg').put({ api: API, key: get('roomKey') }, SCOPE); t.oncomplete = t.onerror = function () { done(); }; } catch (_) { done(); } };
+    });
+  }
+  function bytes(b64) { var s = atob(b64.replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
+  function b64(buf) { var a = new Uint8Array(buf), s = ''; for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function serverKey() { // the public key of the PC that sends the signal. Asked once a day
+    var c = get('ringPub').split('|');
+    if (c[1] && Date.now() - Number(c[0]) < DAY) return Promise.resolve(c[1]);
+    return call('kPushKey').then(function (r) { if (r && r.pub) put('ringPub', Date.now() + '|' + r.pub); return (r && r.pub) || ''; });
+  }
+  /** Makes sure this browser is registered. Resolves 'on', 'no-server' (ringing is not set up there yet) or rejects. */
+  function ensure() {
+    if (!get('roomKey')) return Promise.resolve('no-key');
+    return remember().then(function () { return navigator.serviceWorker.register('sw.js'); }).then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
+      return serverKey().then(function (pub) {
+        if (!pub) return 'no-server';
+        return reg.pushManager.getSubscription().then(function (sub) {
+          var old = sub && sub.options && sub.options.applicationServerKey ? b64(sub.options.applicationServerKey) : '';
+          if (sub && old && old !== pub) return sub.unsubscribe().then(function () { return null; }); // the PC has a new key
+          return sub;
+        }).then(function (sub) {
+          return sub || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(pub) });
+        }).then(function (sub) {
+          var sent = get('ringSent').split('|');
+          if (sent[1] === sub.endpoint && sent[2] === pub && Date.now() - Number(sent[0]) < DAY) return 'on';
+          return call('kPushSub', [sub.endpoint]).then(function () { put('ringSent', Date.now() + '|' + sub.endpoint + '|' + pub); return 'on'; });
+        });
+      });
+    });
+  }
+  window.__ring = { ensure: ensure }; // for the tests
+
+  var card = null;
+  function el(tag, text, css) { var e = document.createElement(tag); if (text) e.textContent = text; e.style.cssText = css; return e; }
+  function hide() { if (card) { card.remove(); card = null; } }
+  function say(text, ms) { // one line, same place as the card
+    hide(); card = el('div', text, 'position:fixed;left:12px;right:12px;top:64px;z-index:60;padding:14px 16px;border-radius:16px;background:#101E39;color:#fff;font:600 17px/1.4 inherit;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)');
+    card.setAttribute('role', 'status'); document.body.appendChild(card); setTimeout(hide, ms || 4000);
+  }
+  function offer() {
+    hide(); card = el('div', '', 'position:fixed;left:12px;right:12px;top:64px;z-index:60;padding:16px;border-radius:18px;background:#101E39;color:#fff;font:inherit;box-shadow:0 8px 24px rgba(0,0,0,.25)');
+    card.id = 'ringcard'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'צלצול בטלפון');
+    card.appendChild(el('div', "לצלצל בטלפון כשמגיעה הודעה מצ'יף?", 'font-weight:700;font-size:18px;line-height:1.35;margin-bottom:6px'));
+    card.appendChild(el('div', 'גם כשהחדר סגור. בהתראה לא יופיע תוכן ההודעה.', 'font-size:15px;line-height:1.4;opacity:.85;margin-bottom:14px'));
+    var row = el('div', '', 'display:flex;gap:10px');
+    var yes = el('button', 'כן, להפעיל', 'flex:2;min-height:56px;border:0;border-radius:14px;background:#FF613B;color:#fff;font:700 18px inherit');
+    var no = el('button', 'לא עכשיו', 'flex:1;min-height:56px;border:1px solid rgba(255,255,255,.4);border-radius:14px;background:transparent;color:#fff;font:600 16px inherit');
+    yes.id = 'ringyes'; no.id = 'ringno'; yes.type = no.type = 'button';
+    yes.addEventListener('click', function () {
+      Promise.resolve(Notification.requestPermission()).then(function (p) {
+        if (p !== 'granted') { say('הצלצול חסום בהגדרות של הדפדפן. אפשר להפעיל אותו שם.', 6000); return; }
+        return ensure().then(function (r) { say(r === 'on' ? 'הצלצול פועל.' : 'הצלצול עוד לא מוכן בצד של המחשב. הוא יופעל לבד.', 4500); });
+      }).catch(function () { say('לא הצלחתי להפעיל את הצלצול. אפשר לנסות שוב מאוחר יותר.', 6000); put('ringLater', String(Date.now() - 6 * DAY)); });
+    });
+    no.addEventListener('click', function () { put('ringLater', String(Date.now())); hide(); });
+    row.appendChild(yes); row.appendChild(no); card.appendChild(row); document.body.appendChild(card);
+  }
+  function start() {
+    if (!get('roomKey')) return; // not paired yet
+    if (Notification.permission === 'granted') { ensure().catch(function () {}); return; }
+    if (Notification.permission === 'denied') return;
+    if (Date.now() - Number(get('ringLater') || 0) < 7 * DAY) return;
+    serverKey().then(function (pub) { if (pub) offer(); }, function () {}); // offered only when the PC side is ready
+  }
+  if (document.readyState === 'complete') setTimeout(start, 1500); else window.addEventListener('load', function () { setTimeout(start, 1500); });
+})();
+</script>
 <script>
   // One-time move from the old address: the old page forwards the saved key in the URL fragment
   // (never sent to any server). Save it and wipe it from the address bar and history at once.
@@ -1979,6 +2069,16 @@ var Tri3D = (function () {
     open(s.name, h('h2', {}, 'לשלוח את המדבקה?'), h('p', { cls: 'sub' }, toLine(S.room, curTo())), h('div', { cls: 'pvs' }, stickerPic(s.id, s.name, true)), inp, act('שלח', function () { var t = inp.value.trim(); close(); post({ room: S.room, to: curTo(), reply: S.reply, text: t, att: { kind: 'sticker', id: s.id, name: s.name } }); }, 'send'), act('חזרה למדבקות', stickerPanel, 'quiet'));
   }
 
+  /* ringing: a tap on the notification opens the right place (ring.js sends this event) */
+  window.addEventListener('ring-open', function (e) {
+    var id = String((e && e.detail) || ''), n = 0;
+    (function go() {
+      if (!started) { if (++n < 60) setTimeout(go, 250); return; }
+      if (id === 'private' || id === 'team') { switchRoom(id); return; }
+      if (!FLAGS.pairs || !/^[a-z]+-[a-z]+$/.test(id)) return;
+      ask2('Pairs', [], function (r) { var p = (r.pairs || []).filter(function (x) { return x.id === id; })[0]; if (p) goView('pair', p); else goView('pairs'); }, function () { goView('pairs'); });
+    })();
+  });
 
   /* ---------- wiring ---------- */
 
