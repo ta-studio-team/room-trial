@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl" data-set="mix" data-mic="a" data-room="team" data-theme="paper" data-size="m">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MigqI55ei8qkoUM9SDlHi0Znv2AwswqL00VlG/pX6Qk=' 'sha256-cmEsSTTC3PYX79n3G3ZggVxPi0bL9Xga9X3jns44ghY=' 'sha256-LhEI0eSnGzzT3sZtlgtE4GzEeBHXnLyEp/Hv5zWMy6Q=' 'sha256-nwaaxmSgh9mODDugKaHcSEbRb3kGyThGnJ/hyI6wJ5I='; style-src 'sha256-KSv1tr8hHUSPEvLKBq1sb5q9qlX/42NHAMSobTqZxCg='; font-src data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MigqI55ei8qkoUM9SDlHi0Znv2AwswqL00VlG/pX6Qk=' 'sha256-vO3Ir10dX3mU3kv0t8iUZfh3Dmo0jRK9JRNfnxZLdNA=' 'sha256-LhEI0eSnGzzT3sZtlgtE4GzEeBHXnLyEp/Hv5zWMy6Q=' 'sha256-uQ86oMYREwQLkK6nPY5ist4olAcN+zhhrdfIG6wEIyc='; style-src 'sha256-CqrIj4Pr/kFjYX4W969VYvDXfLtPyDmPfMD7BL2OigI='; font-src data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -343,6 +343,10 @@ main.sw > * { animation: none; } main.sw #msgs { animation: sw 260ms var(--out);
 [data-size="l"] .wr dt { width: 72px; } [data-size="l"] .pk { font-size: 22px; gap: 6px; padding-inline: 4px; }
 [data-size="l"] .stl .tok { margin: 0; }
 [data-size="l"] .tk > span { min-width: 0; overflow-wrap: anywhere; } [data-size="l"] .tk small { max-width: 38%; flex-wrap: wrap; justify-content: flex-end; white-space: normal; text-align: end; } [data-size="l"] .tk small .tok { flex: none; } [data-size="l"] .act.row { text-align: start; }
+/* who does it: people as large buttons, one tap in or out */
+.ppl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .ppt, .hint2 { margin: 16px 4px 8px; font: 500 calc(17px * var(--k))/1.3 var(--display); color: var(--ink-2); } .hint2 { margin: 12px 4px 0; }
+.act.pp { margin: 0; min-height: 68px; padding: 8px 12px; gap: 10px; justify-content: flex-start; } .pp .tok { width: 38px; height: 38px; } .pp .i { margin-inline-start: auto; flex: none; } [data-size="l"] .act.pp { padding-inline: 8px; font-size: 24px; } [data-size="l"] .pp .tok { width: 32px; height: 32px; }
+.who h2 .duo .tok { width: 32px; height: 32px; } .who h2 .duo .tok + .tok, .meta2 .duo .tok + .tok { margin-inline-start: -3px; } .who h2 > span:last-child, .meta2 dd > span:last-child { line-height: 1.25; min-width: 0; }
 </style>
 </head>
 <body>
@@ -389,7 +393,7 @@ main.sw > * { animation: none; } main.sw #msgs { animation: sw 260ms var(--out);
       withSuccessHandler: function (f) { return runner(f, fail); },
       withFailureHandler: function (f) { return runner(ok, f); }
     };
-    ["kPair", "kInit", "kList", "kPost", "kMarkRead", "kReact", "kMedia", "kLibrary", "kProcedures", "kProcDecide", "kBoard", "kBoardSet", "kIdeaAdd", "kIdeaSet", "kIdeaTask", "kPairs", "kPairList", "kPairPost", "kStickers", "kSticker"].forEach(function (fn) {
+    ["kPair", "kInit", "kList", "kPost", "kMarkRead", "kReact", "kMedia", "kWake", "kLibrary", "kProcedures", "kProcDecide", "kBoard", "kBoardSet", "kBoardAdd", "kIdeaAdd", "kIdeaSet", "kIdeaTask", "kPairs", "kPairList", "kPairPost", "kStickers", "kSticker"].forEach(function (fn) {
       o[fn] = function () {
         var args = Array.prototype.slice.call(arguments);
         fetch(API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }) })
@@ -610,7 +614,7 @@ var Tri3D = (function () {
     var r = google.script.run, o = {};
     o.withSuccessHandler = function (f) { r = r.withSuccessHandler(f); return o; };
     o.withFailureHandler = function (f) { r = r.withFailureHandler(f); return o; };
-    ["Init", "List", "Post", "MarkRead", "React", "Media", "Library", "Procedures", "ProcDecide", "Board", "BoardSet", "IdeaAdd", "IdeaSet", "IdeaTask", "Pairs", "PairList", "PairPost", "Stickers", "Sticker"].forEach(function (n) {
+    ["Init", "List", "Post", "MarkRead", "React", "Media", "Wake", "Library", "Procedures", "ProcDecide", "Board", "BoardSet", "BoardAdd", "IdeaAdd", "IdeaSet", "IdeaTask", "Pairs", "PairList", "PairPost", "Stickers", "Sticker"].forEach(function (n) {
       o['ui' + n] = function () {
         var a = Array.prototype.slice.call(arguments);
         return MODE === 'owner' ? r['ui' + n].apply(r, a) : r['k' + n].apply(r, [KEY].concat(a));
@@ -1343,6 +1347,14 @@ var Tri3D = (function () {
       preOn = true; S.pre[x.room + '/' + x.m.id] = 1; loadMedia(x.room, x.m.id, 'voice', 'full', end, end); // once, also when it fails: a tap asks again
     }, 700);
   }
+  /** He is in the team room, or in a pair with הפנומן: a sign to the server, so that הפנומן starts to wake up before there is a message. No words, and never from the private room. */
+  var WAKE_MS = 240000, WAKES = 'הפנומן', wakeT = 0;
+  function preWake() {
+    if (!started || S.noAccess || document.hidden || Date.now() < wakeT) return;
+    var p = S.pair, at = p ? (p.a === WAKES || p.b === WAKES ? p.id : '') : S.view || S.room !== 'team' ? '' : 'team'; if (!at) return;
+    wakeT = Date.now() + WAKE_MS;
+    try { RUN().withSuccessHandler(function () {}).withFailureHandler(function (e) { wakeT = e && e.message === 'bad_request' ? Infinity : Date.now() + 20000; }).uiWake(at); } catch (_) { wakeT = Infinity; } // a server that does not know it is not asked again
+  }
   function next() { clearTimeout(S.timer); if (!document.hidden) S.timer = setTimeout(poll, gap()); }
   function poll() {
     if (S.inflight && Date.now() - S.inflight < STUCK_MS) { S.again = true; return; }
@@ -1486,6 +1498,7 @@ var Tri3D = (function () {
     return '';
   }
   function startRec() {
+    preWake();
     if (S.rec || S.asking) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { setNet('ההקלטה לא נתמכת כאן. אפשר לצרף קובץ שמע מכפתור הפלוס.'); return; }
     hideToast(); stopSay(); if (S.player.audio && !S.player.audio.paused) S.player.audio.pause(); // the microphone must not record the room's own playback
@@ -1549,17 +1562,17 @@ var Tri3D = (function () {
   function clearReply() { if (S.prevTo !== null) S.to[S.room] = S.prevTo; S.prevTo = null; S.reply = null; chrome(); }
   function switchRoom(room) {
     if (S.rec || (room === S.room && !S.view)) return;
-    if (S.view) { leaveView(); if (room === S.room) { S.toBottom = true; render(); poll(); return; } }
+    if (S.view) { leaveView(); if (room === S.room) { S.toBottom = true; render(); poll(); preWake(); return; } }
     clearReply(); S.draft[S.room] = { text: T.value, att: S.att }; // a private draft can never be sent to the team by mistake
     var d = S.draft[room] || { text: '', att: null }; S.room = room; T.value = d.text; S.att = d.att; grow();
     S.fresh = 0; S.wi = 0; stopSay(); stopPlayer(); hideToast(); close(); S.toBottom = true;
-    L.classList.remove('sw'); void L.offsetWidth; L.classList.add('sw'); render(); poll();
+    L.classList.remove('sw'); void L.offsetWidth; L.classList.add('sw'); render(); poll(); preWake();
   }
   function leaveView() { leavePair(); S.view = null; delete BOX.dataset.void; }
   /** The one composer serves a pair too. What he was writing in the room waits aside, whole: words, file, reply, recipient. */
   function enterPair(p) {
     S.aside = { text: T.value, att: S.att, reply: S.reply, prevTo: S.prevTo }; S.att = S.reply = S.prevTo = null;
-    S.pair = p; S.pairEnd = true; T.value = S.pairText[p.id] || ''; grow();
+    S.pair = p; S.pairEnd = true; T.value = S.pairText[p.id] || ''; grow(); preWake();
   }
   function leavePair() {
     if (!S.pair) return; S.pairText[S.pair.id] = T.value; S.pair = null;
@@ -1654,8 +1667,12 @@ var Tri3D = (function () {
     if (!FLAGS.library || Date.now() - propAt < 300000) return; propAt = Date.now();
     ask2('Library', [], function (r) { if (S.noAccess) return; DATA.lib = r; noteProp('lib', r); if (S.view === 'lib') draw(); }, function () {});
   }
-  function placesWipe() { DATA = {}; IDR = {}; S.pairText = {}; STK = null; Object.keys(STKURL).forEach(function (k) { URL.revokeObjectURL(STKURL[k]); }); STKURL = {}; SQ = []; }
+  function placesWipe() { DATA = {}; IDR = {}; TDR = null; S.pairText = {}; STK = null; Object.keys(STKURL).forEach(function (k) { URL.revokeObjectURL(STKURL[k]); }); STKURL = {}; SQ = []; }
   function ask2(fn, args, ok, bad) { var r = RUN().withSuccessHandler(ok).withFailureHandler(bad || function () { toast('לא הצלחתי, אפשר לנסות שוב'); }); r['ui' + fn].apply(r, args); }
+  /* a task has one or more doers. An older server knows only t.owner */
+  function doers(t) { return t.owners && t.owners.length ? t.owners : [t.owner]; }
+  function andList(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' ו' + a[a.length - 1]; }
+  function faces(ns) { return ns.length < 2 ? tok(ns[0]) : h('span', { cls: 'duo' }, ns.map(tok)); }
   function two(a, b) { return h('span', { cls: 'duo' }, tok(a), tok(b)); }
   function head(t, sub) { return h('div', { cls: 'ph' }, h('h1', {}, t), sub ? h('p', {}, sub) : null); }
   function lrow(ic, t, sub, end, f) { return h('button', { cls: 'lr', on: f }, ic, h('span', { cls: 'lt' }, h('b', { dir: 'auto' }, t), sub ? h('small', { dir: 'auto' }, sub) : null), end || null); }
@@ -1720,12 +1737,13 @@ var Tri3D = (function () {
     },
     board: function (r) {
       var top = [head('לוח שבועי', r.week || ''), boardSeg(r)]; if (r.ideas && BTAB === 'ideas') return top.concat(ideasView(r.ideas));
-      var all = r.tasks || [], ts = filtered('board', all), out = top.concat(weekCard(r, all)), who = [];
+      var all = r.tasks || [], ts = filtered('board', all), out = top.concat(r.many ? act('משימה חדשה', taskForm, 'inew', ico(X.plus)) : [], weekCard(r, all)), who = [], by = {};
       if (!all.length) return out;
       out.push(filterBtn('board', all, MTXT));
-      ts.forEach(function (t) { if (who.indexOf(t.owner) < 0) who.push(t.owner); });
-      who.forEach(function (n) { out.push(h('section', { cls: 'who' }, h('h2', {}, tok(n), n), ts.filter(function (t) { return t.owner === n; }).map(function (t) {
-        return h('button', { cls: 'tk ' + t.state, on: function () { task(t); } }, st3(MARK[t.state] || 0), h('span', { dir: 'auto' }, t.title), h('small', { cls: 'wait' }, t.due || '', t.waitsFor && t.state !== 'done' ? tok(t.waitsFor) : null)); }))); });
+      ts.forEach(function (t) { var k = doers(t).slice().sort().join('|'); if (!by[k]) { by[k] = { n: doers(t), t: [] }; who.push(k); } by[k].t.push(t); });
+      who.sort(function (a, b) { return (by[b].n.length > 1) - (by[a].n.length > 1); }); // what is done together comes first, once
+      who.forEach(function (k) { var g = by[k]; out.push(h('section', { cls: 'who' }, h('h2', {}, faces(g.n), h('span', {}, andList(g.n))), g.t.map(function (t) {
+        return h('button', { cls: 'tk ' + t.state, on: function () { if (Date.now() - IDT > 600) task(t); } }, st3(MARK[t.state] || 0), h('span', { dir: 'auto' }, t.title), h('small', { cls: 'wait' }, t.due || '', t.waitsFor && t.state !== 'done' ? tok(t.waitsFor) : null)); }))); });
       if (!ts.length) out.push(none('אין משימות בסינון הזה.')); return out;
     },
     pairs: function (r) { return [head('שיחות בזוגות', 'אפשר לקרוא ולכתוב בכל שיחה. החלטות חוזרות לחדר הצוות'), h('div', { cls: 'ls' }, (r.pairs || []).map(function (p) { return lrow(two(p.a, p.b), p.a + ' ו' + p.b, p.last || 'עוד לא דיברו השבוע', h('span', { cls: 'le' }, p.ts ? h('small', {}, whenShort(p.ts)) : null, p.unread && S.me !== 'תמיר' ? h('span', { cls: 'badge' }, String(p.unread)) : null), function () { goView('pair', p); }); }))]; },
@@ -1769,11 +1787,12 @@ var Tri3D = (function () {
       row('נעשה', done.length ? done.slice(-2).map(function (t) { return t.title; }).join(', ') + (done.length > 2 ? ', ועוד ' + (done.length - 2) : '') : 'עוד לא הושלמה משימה'),
       row('פתוח', live.length ? many(live.length, 'משימה אחת', 'משימות') + (work ? ', ' + many(work, 'אחת בעבודה', 'בעבודה') : '') : 'הכל הושלם'),
       dec ? row('הוחלט', dec.l.length > 1 ? dec.l.length + ' החלטות' : dec.l[0]) : null),
-      wait.length ? wait.slice(0, 3).map(function (t) { return h('button', { cls: 'need', on: function () { task(t); } }, two(t.owner, t.waitsFor), h('span', { dir: 'auto' }, h('b', {}, t.owner + ' מחכה ל' + t.waitsFor.replace(/^ה/, '')), t.title + (t.waitNote ? '. ' + t.waitNote : ''))); }) : h('p', { cls: 'wn' }, live.length ? 'אף אחד לא מחכה.' : ''), wait.length > 3 ? h('p', { cls: 'wn' }, 'ועוד ' + (wait.length - 3) + ' מחכים, בסיכום המלא') : null, links);
+      wait.length ? wait.slice(0, 3).map(function (t) { return h('button', { cls: 'need', on: function () { task(t); } }, faces(doers(t).slice(0, 2).concat(t.waitsFor)), h('span', { dir: 'auto' }, h('b', {}, andList(doers(t)) + (doers(t).length > 1 ? ' מחכים ל' : ' מחכה ל') + t.waitsFor.replace(/^ה/, '')), t.title + (t.waitNote ? '. ' + t.waitNote : ''))); }) : h('p', { cls: 'wn' }, live.length ? 'אף אחד לא מחכה.' : ''), wait.length > 3 ? h('p', { cls: 'wn' }, 'ועוד ' + (wait.length - 3) + ' מחכים, בסיכום המלא') : null, links);
   }
 
   /* ideas for the week, the second tab of the board. An idea belongs to nobody until he turns it into a task */
   var BTAB = 'tasks', IDR = {}, IDT = 0; // IDT: the second tap of a double tap must not open the idea behind the sheet. IDR: what he wrote and did not save yet, by idea ('new' for a new one), with the id it will have
+  document.addEventListener('click', function (e) { if (Date.now() - IDT < 450 && !sh.contains(e.target) && !$('toast').contains(e.target)) { e.stopPropagation(); e.preventDefault(); } }, true); // it must not press what was under the sheet either
   function boardSeg(r) {
     if (!r.ideas) return null; // a server without ideas: the board as it was
     var n = r.ideas.filter(function (x) { return !x.task; }).length;
@@ -1785,7 +1804,7 @@ var Tri3D = (function () {
     var now = all.filter(function (x) { return x.current; }), old = all.filter(function (x) { return !x.current; });
     function list(xs) { return h('div', { cls: 'ls' }, xs.map(function (x) {
       return h('button', { cls: 'lr idea' + (x.task ? ' done' : ''), 'data-id': x.id, on: function () { if (Date.now() - IDT > 600) idea(x); } }, tok(x.by), h('span', { cls: 'lt' }, h('b', { dir: 'auto' }, x.title), x.text && !x.task ? h('small', { cls: 'ix', dir: 'auto' }, x.text) : null,
-        h('small', {}, x.task ? 'הפך למשימה, אצל ' + x.owner : x.saving ? 'נשמר עכשיו' : x.by + (x.project ? ', ' + x.project : ''))), x.task ? st3(2) : null); })); }
+        h('small', {}, x.task ? 'הפך למשימה, אצל ' + andList(doers(x)) : x.saving ? 'נשמר עכשיו' : x.by + (x.project ? ', ' + x.project : ''))), x.task ? st3(2) : null); })); }
     return [act('רעיון חדש', function () { ideaForm(null); }, 'inew', ico(X.plus)),
       now.length ? list(now) : old.length ? none('עוד אין רעיונות לשבוע הזה.') : h('div', { cls: 'empty slim' }, st3(0), h('h2', {}, 'יש מקום לרעיונות'), h('p', {}, 'כל אחד מהצוות יכול להוסיף כאן רעיון לשבוע. גם אתה.')),
       old.length ? h('h2', { cls: 'ih' }, 'משבועות קודמים') : null, old.length ? list(old) : null];
@@ -1793,16 +1812,39 @@ var Tri3D = (function () {
   function idea(x) {
     if (x.saving) return;
     open('רעיון', h('div', { cls: 'from' }, tok(x.by), x.by, h('span', { cls: 'cnt' }, dayName(x.ts))), h('p', { cls: 'big', dir: 'auto' }, x.title), x.text ? h('p', { cls: 'it', dir: 'auto' }, linkify(x.text)) : null,
-      x.project ? h('p', { cls: 'sub', dir: 'auto' }, 'פרויקט, ' + x.project) : null, x.task ? h('p', { cls: 'sub' }, 'הפך למשימה, אצל ' + x.owner) : act('להפוך למשימה', function () { ideaOwner(x); }, 'send'),
+      x.project ? h('p', { cls: 'sub', dir: 'auto' }, 'פרויקט, ' + x.project) : null, x.task ? h('p', { cls: 'sub' }, 'הפך למשימה, אצל ' + andList(doers(x))) : act('להפוך למשימה', function () { ideaOwner(x); }, 'send'),
       x.task ? null : h('div', { cls: 'two' }, act('לערוך', function () { ideaForm(x); }, ''), act('להסיר', function () { ideaRemove(x); }, '')), act('סגור', close, 'quiet'));
   }
   function ideaOwner(x) {
-    open('מי מטפל', h('h2', {}, 'מי מטפל בזה?'), h('p', { cls: 'sub', dir: 'auto' }, x.title), h('div', {}, others('team').concat(S.me).map(function (n) {
-      return act(n === S.me ? 'אני' : n, function () {
-        IDT = Date.now(); close(); if (x.task) return; x.task = '-'; x.owner = n; draw(); // the second tap finds it done, and the server makes one task only
-        ask2('IdeaTask', [x.id, n], function (r) { fetchView(); toast('נוספה משימה, אצל ' + ((r && r.idea && r.idea.owner) || n), 'ללוח', function () { boardTab('tasks'); }); },
-          function () { x.task = x.owner = ''; if (S.view === 'board') draw(); fetchBoard(); toast('לא נשמר, אפשר לנסות שוב'); });
-      }, 'row', tok(n)); })), act('חזרה', function () { idea(x); }, 'quiet'));
+    pickDoers(x.title, [], 'להפוך למשימה', function (ns) {
+      if (x.task) return; x.task = '-'; x.owner = ns[0]; x.owners = ns; draw(); // the second tap finds it done, and the server makes one task only
+      ask2('IdeaTask', [x.id, ns.length > 1 ? ns : ns[0]], function (r) { fetchView(); toast('נוספה משימה, אצל ' + andList(r && r.idea ? doers(r.idea) : ns), 'ללוח', function () { boardTab('tasks'); }); },
+        function () { x.task = x.owner = ''; x.owners = []; if (S.view === 'board') draw(); fetchBoard(); toast('לא נשמר, אפשר לנסות שוב'); });
+    }, function () { idea(x); });
+  }
+  /** Everybody in the team as large buttons. One tap puts a person in or takes him out, `ch` hears of it. `on` is changed in place. */
+  function people(on, ch) {
+    return h('div', { cls: 'ppl', role: 'group', 'aria-label': 'מי מטפל' }, others('team').concat(S.me).map(function (n) {
+      var b = act(n === S.me ? 'אני' : n, function () { var i = on.indexOf(n); if (i < 0) on.push(n); else on.splice(i, 1); b.setAttribute('aria-pressed', i < 0); ch(); }, 'pk pp', tok(n));
+      b.append(ico('<path d="M5 12.5l4.500 4.500L19 7.500"/>')); b.setAttribute('aria-pressed', on.indexOf(n) >= 0); return b; }));
+  }
+  function pickDoers(title, now, label, ok, back) {
+    var on = now.slice(), go = act(label, function () { if (!on.length) return; IDT = Date.now(); close(); ok(on); }, 'send'); go.disabled = !on.length;
+    open('מי מטפל', h('h2', {}, 'מי מטפל בזה?'), h('p', { cls: 'sub', dir: 'auto' }, title), people(on, function () { go.disabled = !on.length; }), h('p', { cls: 'hint2' }, 'אפשר לבחור כמה.'), go, act('חזרה', back, 'quiet'));
+  }
+  var TDR = null; // a new task that he wrote and did not save yet, with the id it will have
+  function taskForm() {
+    var d = TDR || (TDR = { id: newId(), title: '', due: '', project: '', owners: [] }), go = act('להוסיף ללוח', function () { if (d.title.trim() && d.owners.length) taskSave(d); }, 'send');
+    function can() { go.disabled = !d.title.trim() || !d.owners.length; }
+    can(); open('משימה חדשה', h('h2', {}, 'משימה חדשה'), fld(d, 'title', 'input', 'מה צריך לעשות', 200, can), h('p', { cls: 'ppt' }, 'מי מטפל? אפשר לבחור כמה.'), people(d.owners, can), fld(d, 'due', 'input', 'עד מתי, לא חובה', 40, can), fld(d, 'project', 'input', 'פרויקט, לא חובה', 60, can), go, act('סגור', close, 'quiet'));
+    if (!d.title) sh.querySelector('input').focus();
+  }
+  function taskSave(d) {
+    var v = { title: d.title.trim(), due: d.due.trim(), project: d.project.trim(), owners: d.owners.slice() }, b = DATA.board; IDT = Date.now(); close();
+    if (b && b.tasks && !b.tasks.some(function (y) { return y.id === d.id; })) b.tasks.push({ id: d.id, title: v.title, due: v.due, project: v.project, owner: v.owners[0], owners: v.owners, asked: [], state: 'open', waitsFor: '', waitNote: '', summaryId: '', saving: true });
+    if (S.view === 'board') draw();
+    ask2('BoardAdd', [d.id, v], function () { if (TDR === d) TDR = null; fetchBoard(); toast('נוספה משימה, אצל ' + andList(v.owners)); }, function () {
+      if (b && b.tasks) { b.tasks = b.tasks.filter(function (y) { return !(y.saving && y.id === d.id); }); if (S.view === 'board') draw(); } fetchBoard(); toast('המשימה לא נשמרה', 'לנסות שוב', taskForm); });
   }
   function ideaRemove(x) {
     open('להסיר רעיון', h('h2', {}, 'להסיר את הרעיון?'), h('p', { cls: 'sub', dir: 'auto' }, x.title), act('כן, להסיר', function () {
@@ -1811,10 +1853,13 @@ var Tri3D = (function () {
     }, 'pri'), act('חזרה', function () { idea(x); }, 'quiet'));
   }
   function fetchBoard() { if (S.view === 'board') fetchView(); }
+  function fld(d, name, tag, label, max, ch) {
+    var e = h(tag, { maxlength: max, dir: 'auto', type: tag === 'input' ? 'text' : null, enterkeyhint: tag === 'input' ? 'next' : null, 'data-f': name }); e.value = d[name]; e.dir = dirOf(d[name]) === 'rtl' || !d[name] ? 'rtl' : 'auto';
+    e.addEventListener('input', function () { d[name] = e.value; e.dir = e.value && dirOf(e.value) !== 'rtl' ? 'auto' : 'rtl'; ch(); }); return h('label', { cls: 'fl2' }, h('span', {}, label), e);
+  }
   function ideaForm(x) {
     var k = x ? x.id : 'new', d = IDR[k] || (IDR[k] = x ? { id: x.id, title: x.title, text: x.text, project: x.project } : { id: newId(), title: '', text: '', project: '' }), go;
-    function field(name, tag, label, max) { var e = h(tag, { maxlength: max, dir: 'auto', type: tag === 'input' ? 'text' : null, enterkeyhint: tag === 'input' ? 'next' : null, 'data-f': name }); e.value = d[name]; e.dir = dirOf(d[name]) === 'rtl' || !d[name] ? 'rtl' : 'auto';
-      e.addEventListener('input', function () { d[name] = e.value; e.dir = e.value && dirOf(e.value) !== 'rtl' ? 'auto' : 'rtl'; go.disabled = !d.title.trim(); }); return h('label', { cls: 'fl2' }, h('span', {}, label), e); }
+    function field(name, tag, label, max) { return fld(d, name, tag, label, max, function () { go.disabled = !d.title.trim(); }); }
     go = act(x ? 'לשמור' : 'להוסיף את הרעיון', function () { if (d.title.trim()) ideaSave(x, k, d); }, 'send'); go.disabled = !d.title.trim();
     open(x ? 'עריכת רעיון' : 'רעיון חדש', h('h2', {}, x ? 'לערוך את הרעיון' : 'רעיון לשבוע הזה'), field('title', 'input', 'הרעיון בקצרה', 120), field('text', 'textarea', 'עוד משפט או שניים, לא חובה', 500), field('project', 'input', 'פרויקט, לא חובה', 60), go, act(x ? 'חזרה' : 'סגור', function () { if (x) { delete IDR[k]; idea(x); } else close(); }, 'quiet'));
     if (!x) sh.querySelector('input').focus();
@@ -1828,12 +1873,14 @@ var Tri3D = (function () {
   }
   function person(n) { return n ? h('dd', {}, tok(n), n) : h('dd', {}, 'אף אחד'); }
   function task(t) {
+    if (t.saving) return; var ow = doers(t), many = DATA.board && DATA.board.many;
     function save(ch) { close(); Object.keys(ch).forEach(function (k) { t[k] = ch[k]; }); draw(); ask2('BoardSet', [t.id, ch], function () { fetchView(); }, function () { toast('לא נשמר, אפשר לנסות שוב'); fetchView(); }); }
-    open('משימה', h('p', { cls: 'big', dir: 'auto' }, t.title), h('dl', { cls: 'meta2' }, h('div', {}, h('dt', {}, 'מטפל'), person(t.owner)), h('div', {}, h('dt', {}, 'מחכה'), t.waitsFor ? h('dd', {}, tok(t.waitsFor), toName(t.waitsFor)) : person('')), t.due ? h('div', {}, h('dt', {}, 'עד'), h('dd', {}, t.due)) : null, t.project ? h('div', {}, h('dt', {}, 'פרויקט'), h('dd', { dir: 'auto' }, t.project)) : null),
+    open('משימה', h('p', { cls: 'big', dir: 'auto' }, t.title), h('dl', { cls: 'meta2' }, h('div', {}, h('dt', {}, ow.length > 1 ? 'מטפלים' : 'מטפל'), h('dd', {}, faces(ow), h('span', {}, andList(ow)))), t.asked && t.asked.length ? h('div', {}, h('dt', {}, 'ביקשו את'), h('dd', {}, faces(t.asked), h('span', {}, andList(t.asked)))) : null, h('div', {}, h('dt', {}, 'מחכה'), t.waitsFor ? h('dd', {}, tok(t.waitsFor), toName(t.waitsFor)) : person('')), t.due ? h('div', {}, h('dt', {}, 'עד'), h('dd', {}, t.due)) : null, t.project ? h('div', {}, h('dt', {}, 'פרויקט'), h('dd', { dir: 'auto' }, t.project)) : null),
       t.summaryId ? act('לסיכום בחדר הצוות', function () { close(); S.room = 'team'; leaveView(); render(); if (BOX.querySelector('article[data-id="' + t.summaryId + '"]')) jump(t.summaryId); else toast('הסיכום כבר לא בין ההודעות האחרונות'); }, 'pri') : null,
       h('div', { role: 'radiogroup' }, Object.keys(MTXT).map(function (k) { var b = act(MTXT[k], function () { save({ state: k }); }, 'row', st3(MARK[k])); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', t.state === k); return b; })),
+      many ? act('לשנות מטפלים', function () { pickDoers(t.title, ow, 'לשמור', function (ns) { t.owner = ns[0]; save(ns.indexOf(t.waitsFor) < 0 ? { owners: ns } : { owners: ns, waitsFor: '' }); }, function () { task(t); }); }, '') : null,
       t.waitsFor ? act('כבר לא מחכה', function () { save({ waitsFor: '' }); }, '') : act('לבקש תמיכה', function () {
-        open('בקשת תמיכה', h('h2', {}, 'ממי צריך תמיכה?'), h('div', {}, others('team').filter(function (n) { return n !== t.owner; }).map(function (n) { return act(n, function () { save({ waitsFor: n }); }, 'row', tok(n)); })), act('חזרה', function () { task(t); }, 'quiet'));
+        open('בקשת תמיכה', h('h2', {}, 'ממי צריך תמיכה?'), h('div', {}, others('team').filter(function (n) { return ow.indexOf(n) < 0 && (t.asked || []).indexOf(n) < 0; }).map(function (n) { return act(n, function () { save({ waitsFor: n }); }, 'row', tok(n)); })), act('חזרה', function () { task(t); }, 'quiet'));
       }, ''), act('סגור', close, 'quiet'));
   }
   function places() {
@@ -1891,11 +1938,11 @@ var Tri3D = (function () {
     else if (!S.spin && Date.now() - S.tapAt > 1200) startRec(); }); // the second tap of a double tap on "שלח" must not open the microphone
   $('reccancel').addEventListener('click', function () { stopRec(false); });
   $('file').addEventListener('change', pickFile); $('fimg').addEventListener('change', pickFile);
-  T.addEventListener('input', function () { chrome(); grow(); });
+  T.addEventListener('input', function () { chrome(); grow(); if (T.value.trim()) preWake(); });
   T.addEventListener('keydown', function (e) { // Enter sends only with a real keyboard/mouse; on a phone Enter is a newline.
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && FINE_POINTER) { e.preventDefault(); sendText(); }
   });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) clearTimeout(S.timer); else if (started && !S.noAccess) poll(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) clearTimeout(S.timer); else if (started && !S.noAccess) { poll(); preWake(); } });
   window.addEventListener('online', function () { if (!started || S.noAccess) return; S.back = Date.now(); S.inflight = 0; S.again = false; if (!document.hidden) poll(); });
   if ('ResizeObserver' in window) { var lastH = 0; new ResizeObserver(function () { var H = L.clientHeight; if (lastH && H < lastH) L.scrollTop += lastH - H; lastH = H; }).observe(L); } // keyboard opens: the last line stays above it
 
@@ -1909,7 +1956,7 @@ var Tri3D = (function () {
   render();
   loadKey(function () {
     if (MODE !== 'owner' && !KEY) { S.noAccess = true; store(CACHE_KEY, null); setNet('אין גישה. צריך לפתוח את החדר מהקישור האישי.'); render(); return; }
-    started = true; loadCache(); render(); init(); poll(); // both at once, the list does not wait for the names
+    started = true; loadCache(); render(); init(); poll(); preWake(); // both at once, the list does not wait for the names
   });
 })();
 </script>
